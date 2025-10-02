@@ -25,7 +25,9 @@
 				<td>{{elt.username | upper}}</td>
 				<td>{{elt.email}}</td>
 				<td>{{elt.nb_books}}</td>
-                <td><a href="#">Details</a></td>
+				<td>
+					<a href="{{path("author_authorDetails",{'id': elt.id})}}">Details</a>
+				</td>
 				{% set l= l + elt.nb_books %}
 			</tr>
 
