@@ -3,8 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Author;
+use App\Entity\Book;
 use App\Form\AuthorType;
 use App\Repository\AuthorRepository;
+use Container5iqVUgI\getAuthorRepositoryService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -66,23 +68,39 @@ final class AuthorController extends AbstractController
 
     //  CRUD WITH DATABASE
 
-    #[Route('/authors', name: 'author_getAuthors')]
-    public function getAuthors(AuthorRepository $authRepo): Response
-    {
 
-        // $authors = $authRepo->findAll();
+    //with repository
+    #[Route('/authors', name: 'author_getAuthors')]
+    public function getAuthors(AuthorRepository $authRepo, Request $req): Response
+    {
+        $name = $req->query->get('author');
+        if ($name) {
+            $authors = $authRepo->findByName($name);
+        } else {
+            $authors = $authRepo->findAll();
+        }
 
         return $this->render('author/list.html.twig', [
-            'authors' => $authRepo->findAll(),
+            'authors' => $authors,
+            'name' => $name
         ]);
     }
-    //with manager regitry
+    //with manager regitry// ENtityManagerInterface
     #[Route('/all', name: 'author_getAll')]
-    public function getAll(EntityManagerInterface $mr): Response
+    public function getAll(EntityManagerInterface $me): Response
     {
-        // $manager = $mr->getManager()->getRepository(Author::class)->findAll();;
+        $authors = $me->getRepository(Author::class)->findAll();
+        return $this->render('author/list.html.twig', [
+            'authors' => $authors,
+        ]);
+    }
 
-        $authors = $mr->getRepository(Author::class)->findAll();
+    //with manager regitry
+    #[Route('/alll', name: 'author_getAlll')]
+    public function getAlll(ManagerRegistry $mr): Response
+    {
+        $manager = $mr->getManager();
+        $authors = $manager->getRepository(Author::class)->findAll();
         return $this->render('author/list.html.twig', [
             'authors' => $authors,
         ]);
@@ -112,13 +130,20 @@ final class AuthorController extends AbstractController
 
     #[Route('/insert', name: 'author_insertAuthor')]
     public function insertAuthor(EntityManagerInterface $mr, Request $request): Response
-    {
+    {   // objet ou mettre les données
         $author = new Author();
+        $book = new Book();
+        $book->setTitle('les amis');
+        $book->setPublished(true);
+        $author->addBook($book);
+        // créer un formulaire et l'associer à l'objet $author
         $form = $this->createForm(AuthorType::class, $author);
+
+        //remplir l'objet $author à partir du request
         $form->handleRequest($request);
-        if ($form->isSubmitted()) {
-            $mr->persist($author);
-            $mr->flush();
+        if ($form->isSubmitted() && $form->isValid()) {
+            $mr->persist($author); // générer le code sql sans exécution dans doctrine
+            $mr->flush(); // exécuter la requette dans la BD
 
             return $this->redirectToRoute('author_getAuthors');
         }
@@ -128,12 +153,25 @@ final class AuthorController extends AbstractController
         ]);
     }
 
-    //add with form
+
+    // get author By id: details
+
+    #[Route('/details/{id}', name: 'author_detailAuthor')]
+    public function getAuthor(AuthorRepository  $authRepo, $id): Response
+    {
+        return $this->render('author/showAuthor.html.twig', [
+            'auth' => $authRepo->find($id),
+        ]);
+    }
+
+    //updatewith form
 
     #[Route('/update/{id}', name: 'author_updateAuthor')]
     public function updateAuthor(EntityManagerInterface $mr, Request $request, $id): Response
     {
         $author = new Author();
+
+        // get author By id to be updated
         $author = $mr->getRepository(Author::class)->find($id);
         $form = $this->createForm(AuthorType::class, $author);
         $form->handleRequest($request);

@@ -1,3 +1,8 @@
+<form method="get" action="{{ path('author_getAuthors') }}">
+	<input type="text" name="author" placeholder="author name" value="{{name}}">
+	<button type="submit">Rechercher</button>
+</form>
+
 <h2>
 	le tableau comporte
 	{{authors| length}}
@@ -14,16 +19,15 @@
 	<table border="1">
 		<tr>
 			<th>Id</th>
-			<th>picture</th>
 			<th>UserNAme</th>
 			<th>email</th>
 			<th>nb_books</th>
+			<th>actions</th>
 		</tr>
 		{% set l=0 %}
 		{% for elt in authors %}
 			<tr>
 				<td>{{elt.id}}</td>
-				{# <td><img src="{{elt.picture}}" alt="image non dispo"></td> #}
 				<td>{{elt.username | upper}}</td>
 				<td>{{elt.email}}</td>
 				<td>{{elt.nbBook}}</td>
@@ -33,14 +37,14 @@
 					<a href="{{path("author_delete",{'id': elt.id})}}" onclick="return confirm('voullez vous vraiment supprimer cet auteur?')">Delete</a>
 
 				</td>
-				{# {% set l= l + elt.nb_books %} #}
+				{% set l= l + elt.nbBook %}
 			</tr>
 
 		{% endfor %}
 		{# <h2>
-																							le nombre totale des books est
-																							{{l}}
-																						</h2> #}
+																																					le nombre totale des books est
+																																					{{l}}
+																																				</h2> #}
 	</table>
 
 {% endif %}
