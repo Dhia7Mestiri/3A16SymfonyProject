@@ -197,4 +197,19 @@ final class AuthorController extends AbstractController
 
         return $this->redirectToRoute('author_getAuthors');
     }
+    #[Route('/searchByNbBooks', name: 'author_searchByNbBooks')]
+public function searchByNbBooks(Request $req, AuthorRepository $authRepo): Response
+{
+    $min = (int) $req->query->get('min', 0);
+    $max = (int) $req->query->get('max', 1000);
+
+    $authors = $authRepo->findByBookCountBetween($min, $max);
+
+    return $this->render('author/list.html.twig', [
+        'authors' => $authors,
+        'min' => $min,
+        'max' => $max
+    ]);
+}
+
 }

@@ -58,9 +58,20 @@ class AuthorRepository extends ServiceEntityRepository
         public function findByMinMax($min, $max): array
        {
            $query=$this->getEntityManager()
-           ->createQuery('Select a From App\Entity\Author a WHERE a.nb_book BETWEEN :min AND :max')
+           ->createQuery('Select a From App\Entity\Author a WHERE a.nbBook BETWEEN :min AND :max')
            ->setParameter('min',$min)
            ->setParameter('max',$max);
            return $query->getResult();
        }
+       public function findByBookCountBetween(int $min, int $max): array
+{
+    return $this->createQueryBuilder('a')
+        ->where('a.nbBook BETWEEN :min AND :max')
+        ->setParameter('min', $min)
+        ->setParameter('max', $max)
+        ->getQuery()
+        ->getResult();
+}
+
+
 }

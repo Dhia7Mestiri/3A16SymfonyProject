@@ -40,4 +40,25 @@ class BookRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    public function findByCategory($value): array
+       {
+           $query=$this->getEntityManager()
+           ->createQuery('Select a From App\Entity\Book a WHERE a.category=:category')
+           ->setParameter('category',$value);
+           return $query->getResult();
+       }
+       
+public function findBetweenDates(\DateTime $start, \DateTime $end): array
+{
+    return $this->createQueryBuilder('b')
+        ->andWhere('b.publishDate BETWEEN :start AND :end')
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('b.publishDate', 'ASC')
+        ->getQuery()
+        ->getResult();
+}
+
+
 }

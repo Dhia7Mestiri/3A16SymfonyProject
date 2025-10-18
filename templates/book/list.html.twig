@@ -1,0 +1,43 @@
+<form method="get" action="{{ path('book_list') }}">
+    <input type="text" name="category" placeholder="category" value="{{ category|default('') }}">
+    <button type="submit">Search</button>
+</form>
+
+
+<h2>
+    Le tableau comporte {{ books|length }} livres
+</h2>
+<a href="{{ path('book_insertBook') }}">Add new</a>
+
+{% if books is empty or books is not defined %}
+    <h2>
+        Vérifier votre tableau
+    </h2>
+{% else %}
+    <table border="1">
+        <tr>
+            <th>Id</th>
+            <th>Title</th>
+            <th>Published</th>
+            <th>Publish Date</th>
+            <th>Category</th>
+            <th>Author</th>
+            <th>Actions</th>
+        </tr>
+        {% for book in books %}
+            <tr>
+                <td>{{ book.id }}</td>
+                <td>{{ book.title | capitalize }}</td>
+                <td>{{ book.published ? 'Yes' : 'No' }}</td>
+                <td>{{ book.publishDate ? book.publishDate|date('Y-m-d') : 'N/A' }}</td>
+                <td>{{ book.category}}
+                <td>{{ book.author ? book.author.username : 'Unknown' }}</td>
+                <td>
+                    <a href="{{ path('book_bookDetails', {'id': book.id}) }}">Details</a>
+                    <a href="{{ path('book_updateBook', {'id': book.id}) }}">Update</a>
+                    <a href="{{ path('book_delete', {'id': book.id}) }}" onclick="return confirm('Voulez-vous vraiment supprimer ce livre ?')">Delete</a>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}

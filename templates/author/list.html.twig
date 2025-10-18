@@ -1,7 +1,14 @@
-<form method="get" action="{{ path('author_getAuthors') }}">
+{#<form method="get" action="{{ path('author_getAuthors') }}">
 	<input type="text" name="author" placeholder="author name" value="{{name}}">
 	<button type="submit">Rechercher</button>
+</form>#}
+<form method="get" action="{{ path('author_searchByNbBooks') }}">
+    <input type="number" name="min" placeholder="Min livres" value="{{ min|default('') }}">
+    <input type="number" name="max" placeholder="Max livres" value="{{ max|default('') }}">
+    <button type="submit">Rechercher</button>
 </form>
+
+
 
 <h2>
 	le tableau comporte
@@ -19,7 +26,7 @@
 	<table border="1">
 		<tr>
 			<th>Id</th>
-			<th>UserNAme</th>
+			<th>UserName</th>
 			<th>email</th>
 			<th>nb_books</th>
 			<th>actions</th>
